@@ -12,11 +12,8 @@
         MinHeight="720" MinWidth="1100"
         WindowStartupLocation="CenterScreen"
         Background="#0B0F19" Foreground="White"
-        FontFamily="Segoe UI">
-
-    <Window.DataContext>
-        <vm:MainViewModel/>
-    </Window.DataContext>
+        FontFamily="Segoe UI"
+        d:DataContext="{d:DesignInstance vm:MainViewModel}">
 
     <Grid>
         <Grid.RowDefinitions>

@@ -10,14 +10,15 @@ namespace StormGameSystem
 {
     public partial class MainWindow : Window
     {
-        private readonly MainViewModel _vm;
+        private MainViewModel _vm;
         private bool _isWebViewReady = false;
 
         public MainWindow()
         {
-            InitializeComponent();
-            _vm = (MainViewModel)DataContext;
+            _vm = new MainViewModel();
+            DataContext = _vm;
             _vm.ApplyToEngineCallback = SendCommandToEngine;
+            InitializeComponent();
             Loaded += MainWindow_Loaded;
         }
 
