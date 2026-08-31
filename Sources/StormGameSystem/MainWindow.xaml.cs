@@ -25,6 +25,9 @@ namespace StormGameSystem
         {
             try
             {
+                string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+                EnsureEngineFilesExist(baseDir);
+
                 string userDataFolder = Path.Combine(Path.GetTempPath(), "StormGameSystem_WebViewData");
                 var env = await CoreWebView2Environment.CreateAsync(null, userDataFolder);
                 await GameWebView.EnsureCoreWebView2Async(env);
@@ -34,7 +37,6 @@ namespace StormGameSystem
                 GameWebView.CoreWebView2.Settings.AreDevToolsEnabled = true;
 
                 // Load engine html
-                string baseDir = AppDomain.CurrentDomain.BaseDirectory;
                 string engineHtml = Path.Combine(baseDir, "Engine", "index.html");
 
                 if (File.Exists(engineHtml))
@@ -57,6 +59,37 @@ namespace StormGameSystem
             {
                 MessageBox.Show($"Не удалось инициализировать компонент WebView2:\n{ex.Message}", "Ошибка WebView2", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
+        }
+
+        private static void EnsureEngineFilesExist(string baseDir)
+        {
+            try
+            {
+                string engineDir = Path.Combine(baseDir, "Engine");
+                Directory.CreateDirectory(engineDir);
+                string indexHtml = Path.Combine(engineDir, "index.html");
+
+                if (!File.Exists(indexHtml))
+                {
+                    var asm = typeof(MainWindow).Assembly;
+                    foreach (var name in asm.GetManifestResourceNames())
+                    {
+                        if (name.Contains(".Engine.", StringComparison.OrdinalIgnoreCase))
+                        {
+                            int idx = name.IndexOf(".Engine.", StringComparison.OrdinalIgnoreCase);
+                            string fileName = name.Substring(idx + 8);
+                            string outPath = Path.Combine(engineDir, fileName);
+                            using var s = asm.GetManifestResourceStream(name);
+                            if (s != null)
+                            {
+                                using var fs = new FileStream(outPath, FileMode.Create, FileAccess.Write);
+                                s.CopyTo(fs);
+                            }
+                        }
+                    }
+                }
+            }
+            catch { }
         }
 
         private void CoreWebView2_WebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs e)

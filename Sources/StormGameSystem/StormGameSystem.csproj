@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <Resource Include="Assets\**" />
+    <EmbeddedResource Include="Engine\**" />
     <None Update="Engine\**">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
