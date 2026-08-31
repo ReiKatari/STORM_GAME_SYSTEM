@@ -1,0 +1,218 @@
+<Window x:Class="StormGameSystem.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        xmlns:vm="clr-namespace:StormGameSystem.ViewModels"
+        mc:Ignorable="d"
+        Title="STORM GAME SYSTEM v0.0.1 — Multi-Agent AI Game Studio"
+        Height="840" Width="1440"
+        MinHeight="720" MinWidth="1100"
+        WindowStartupLocation="CenterScreen"
+        Background="#0B0F19" Foreground="White"
+        FontFamily="Segoe UI">
+
+    <Window.DataContext>
+        <vm:MainViewModel/>
+    </Window.DataContext>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="64"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="32"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top Header Bar -->
+        <Border Grid.Row="0" Background="#111827" BorderBrush="#1E293B" BorderThickness="0,0,0,1" Padding="18,8,18,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Logo & Brand -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="42" Height="42" CornerRadius="8" Background="#140A0F" BorderBrush="#E11D48" BorderThickness="1.5" Margin="0,0,12,0">
+                        <Image Source="Assets/logo.png" Stretch="Uniform" Margin="3"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="STORM " FontWeight="Bold" FontSize="18" Foreground="#0EA5E9"/>
+                            <TextBlock Text="GAME SYSTEM" FontWeight="Bold" FontSize="18" Foreground="White"/>
+                            <Border Background="#1E293B" CornerRadius="4" Margin="10,0,0,0" Padding="6,2">
+                                <TextBlock Text="v0.0.1" FontSize="11" Foreground="#38BDF8" FontWeight="SemiBold"/>
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="Autonomous Multi-Agent AI Game Creation &amp; Live Test Studio" FontSize="11" Foreground="#94A3B8"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Active AI Status Chips -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Border Background="#1E293B" CornerRadius="14" Padding="10,4" Margin="4,0" BorderBrush="#334155" BorderThickness="1">
+                        <TextBlock Text="🧠 7 AI Agents Active" FontSize="11" Foreground="#34D399"/>
+                    </Border>
+                    <Border Background="#1E293B" CornerRadius="14" Padding="10,4" Margin="4,0" BorderBrush="#334155" BorderThickness="1">
+                        <TextBlock Text="⚡ WebGL Engine 60 FPS" FontSize="11" Foreground="#38BDF8"/>
+                    </Border>
+                    <Border Background="#1E293B" CornerRadius="14" Padding="10,4" Margin="4,0" BorderBrush="#334155" BorderThickness="1">
+                        <TextBlock Text="🔊 Synth Audio Ready" FontSize="11" Foreground="#F59E0B"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- Quick Action Buttons -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="🔄 Сброс мира" Command="{Binding ResetGameCommand}" Background="#1E293B" Foreground="White" BorderBrush="#334155" Padding="12,6" Margin="4,0" Cursor="Hand"/>
+                    <Button Content="📦 Экспорт игры" Command="{Binding ExportProjectCommand}" Background="#0EA5E9" Foreground="White" FontWeight="Bold" BorderBrush="#38BDF8" Padding="14,6" Margin="4,0" Cursor="Hand"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Main Workspace -->
+        <Grid Grid.Row="1" Margin="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="380" MinWidth="300" MaxWidth="500"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="320" MinWidth="260" MaxWidth="400"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left: Multi-Agent AI Studio Chat -->
+            <Border Grid.Column="0" Background="#111827" CornerRadius="8" BorderBrush="#1E293B" BorderThickness="1" Padding="12" Margin="0,0,8,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="🤖 МУЛЬТИАГЕНТНЫЙ ЧАТ" FontWeight="Bold" FontSize="13" Foreground="#0EA5E9" Margin="0,0,0,8"/>
+
+                    <!-- Presets -->
+                    <StackPanel Grid.Row="1" Margin="0,0,0,10">
+                        <TextBlock Text="Быстрые шаблоны генерации:" FontSize="11" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                        <WrapPanel>
+                            <Button Content="⚔️ Рыцарь + База" Command="{Binding ApplyPresetCommand}" CommandParameter="rpg_knight" Background="#1E293B" Foreground="#E2E8F0" FontSize="11" Padding="6,3" Margin="2" Cursor="Hand"/>
+                            <Button Content="🏃 2D Платформер" Command="{Binding ApplyPresetCommand}" CommandParameter="platformer" Background="#1E293B" Foreground="#E2E8F0" FontSize="11" Padding="6,3" Margin="2" Cursor="Hand"/>
+                            <Button Content="👹 Волна Боссов" Command="{Binding ApplyPresetCommand}" CommandParameter="boss_wave" Background="#1E293B" Foreground="#E2E8F0" FontSize="11" Padding="6,3" Margin="2" Cursor="Hand"/>
+                            <Button Content="🏰 Оборона базы" Command="{Binding ApplyPresetCommand}" CommandParameter="economy" Background="#1E293B" Foreground="#E2E8F0" FontSize="11" Padding="6,3" Margin="2" Cursor="Hand"/>
+                        </WrapPanel>
+                    </StackPanel>
+
+                    <!-- Chat Messages List -->
+                    <Border Grid.Row="2" Background="#0B0F19" CornerRadius="6" BorderBrush="#1E293B" BorderThickness="1" Margin="0,0,0,10">
+                        <ScrollViewer x:Name="ChatScrollViewer" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Messages}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Margin="8,4" Padding="8" CornerRadius="6" Background="#1E293B" BorderBrush="#334155" BorderThickness="1">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                    <TextBlock Text="{Binding Sender}" FontWeight="Bold" FontSize="11" Foreground="{Binding AccentColor}"/>
+                                                    <TextBlock Text="{Binding Timestamp}" FontSize="9" Foreground="#64748B" Margin="6,1,0,0"/>
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Content}" TextWrapping="Wrap" FontSize="11" Foreground="#F1F5F9" LineHeight="16"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+
+                    <!-- Input Box -->
+                    <Grid Grid.Row="3">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" Text="{Binding PromptText, UpdateSourceTrigger=PropertyChanged}" Background="#1E293B" Foreground="White" BorderBrush="#334155" Padding="8,6" FontSize="12" AcceptsReturn="False">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding SendPromptCommand}"/>
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        <Button Grid.Column="1" Content="🚀 Генерация" Command="{Binding SendPromptCommand}" Background="#0EA5E9" Foreground="White" FontWeight="Bold" Padding="12,6" Margin="6,0,0,0" Cursor="Hand"/>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Center: Embedded Live Preview Game Engine -->
+            <Border Grid.Column="1" Background="#111827" CornerRadius="8" BorderBrush="#1E293B" BorderThickness="1" Padding="6" Margin="0,0,8,0">
+                <Grid>
+                    <wv2:WebView2 x:Name="GameWebView" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                </Grid>
+            </Border>
+
+            <!-- Right: Entity Inspector & Live Stats -->
+            <Border Grid.Column="2" Background="#111827" CornerRadius="8" BorderBrush="#1E293B" BorderThickness="1" Padding="12">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="📊 ИНСПЕКТОР СУЩНОСТЕЙ" FontWeight="Bold" FontSize="13" Foreground="#0EA5E9" Margin="0,0,0,12"/>
+
+                        <!-- Mode Selector -->
+                        <TextBlock Text="Игровой режим (Mode):" FontSize="11" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="CmbMode" SelectedValuePath="Tag" SelectionChanged="CmbMode_SelectionChanged" Background="#1E293B" Foreground="Black" Margin="0,0,0,14" SelectedIndex="0">
+                            <ComboBoxItem Content="🎮 2D Top-Down RPG &amp; Strategy" Tag="topdown_rpg_strategy"/>
+                            <ComboBoxItem Content="🏃 2D Action Platformer RPG" Tag="platformer_rpg"/>
+                        </ComboBox>
+
+                        <!-- Live RPG Stats -->
+                        <TextBlock Text="Характеристики героя (RPG Stats):" FontSize="11" Foreground="#94A3B8" Margin="0,0,0,6"/>
+                        <Border Background="#0B0F19" CornerRadius="6" Padding="10" Margin="0,0,0,12" BorderBrush="#1E293B" BorderThickness="1">
+                            <StackPanel>
+                                <Grid Margin="0,2">
+                                    <TextBlock Text="⚔️ Урон атаки:" FontSize="11" Foreground="#F87171"/>
+                                    <TextBox Text="{Binding PlayerStats.AttackDamage, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Right" Width="60" Background="#1E293B" Foreground="White" BorderBrush="#334155" Padding="2"/>
+                                </Grid>
+                                <Grid Margin="0,2">
+                                    <TextBlock Text="🛡️ Защита (Armor):" FontSize="11" Foreground="#38BDF8"/>
+                                    <TextBox Text="{Binding PlayerStats.Armor, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Right" Width="60" Background="#1E293B" Foreground="White" BorderBrush="#334155" Padding="2"/>
+                                </Grid>
+                                <Grid Margin="0,2">
+                                    <TextBlock Text="💪 Сила (STR):" FontSize="11" Foreground="#FACC15"/>
+                                    <TextBox Text="{Binding PlayerStats.Strength, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Right" Width="60" Background="#1E293B" Foreground="White" BorderBrush="#334155" Padding="2"/>
+                                </Grid>
+                                <Grid Margin="0,2">
+                                    <TextBlock Text="🏃 Ловкость (AGI):" FontSize="11" Foreground="#4ADE80"/>
+                                    <TextBox Text="{Binding PlayerStats.Agility, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Right" Width="60" Background="#1E293B" Foreground="White" BorderBrush="#334155" Padding="2"/>
+                                </Grid>
+                                <Grid Margin="0,2">
+                                    <TextBlock Text="🔮 Интеллект (INT):" FontSize="11" Foreground="#A855F7"/>
+                                    <TextBox Text="{Binding PlayerStats.Intelligence, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Right" Width="60" Background="#1E293B" Foreground="White" BorderBrush="#334155" Padding="2"/>
+                                </Grid>
+                                <Button Content="⚡ Применить к игре" Click="ApplyStats_Click" Background="#1E293B" Foreground="#38BDF8" BorderBrush="#0EA5E9" Margin="0,8,0,0" Padding="4" Cursor="Hand"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Economy Inspector -->
+                        <TextBlock Text="Экономика и ресурсы:" FontSize="11" Foreground="#94A3B8" Margin="0,0,0,6"/>
+                        <Border Background="#0B0F19" CornerRadius="6" Padding="10" Margin="0,0,0,14" BorderBrush="#1E293B" BorderThickness="1">
+                            <StackPanel>
+                                <Button Content="🪙 +200 Золота" Click="AddGold_Click" Background="#1E293B" Foreground="#FACC15" BorderBrush="#334155" Margin="0,2" Padding="4" Cursor="Hand"/>
+                                <Button Content="🌲 +150 Дерева" Click="AddWood_Click" Background="#1E293B" Foreground="#4ADE80" BorderBrush="#334155" Margin="0,2" Padding="4" Cursor="Hand"/>
+                                <Button Content="🔮 +100 Маны" Click="AddMana_Click" Background="#1E293B" Foreground="#38BDF8" BorderBrush="#334155" Margin="0,2" Padding="4" Cursor="Hand"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Control Guide -->
+                        <TextBlock Text="Горячие клавиши:" FontSize="11" Foreground="#94A3B8" Margin="0,0,0,6"/>
+                        <Border Background="#0B0F19" CornerRadius="6" Padding="8" BorderBrush="#1E293B" BorderThickness="1">
+                            <TextBlock Text="• WASD / Мышь: Движение&#x0a;• 1, 2, 3, 4: Удар, Огонь, Щит, Шторм&#x0a;• B, T: Казармы, Башни&#x0a;• R, Y: Наем юнитов&#x0a;• Выделение рамкой + ПКМ: Команды армии" FontSize="10" Foreground="#64748B" LineHeight="15"/>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Bottom Status Bar -->
+        <Border Grid.Row="2" Background="#111827" BorderBrush="#1E293B" BorderThickness="0,1,0,0" Padding="14,4">
+            <Grid>
+                <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center"/>
+                <TextBlock Text="STORM TEAM © 2026 • AI Native Ecosystem" FontSize="11" Foreground="#64748B" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

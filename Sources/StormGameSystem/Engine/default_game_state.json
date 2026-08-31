@@ -1,0 +1,60 @@
+{
+  "version": "0.0.1",
+  "gameTitle": "STORM CHRONICLES: REALM OF AGENTS",
+  "mode": "topdown_rpg_strategy",
+  "player": {
+    "name": "Storm Champion",
+    "class": "Battle Mage",
+    "level": 1,
+    "exp": 0,
+    "nextLevelExp": 100,
+    "hp": 250,
+    "maxHp": 250,
+    "mp": 150,
+    "maxMp": 150,
+    "speed": 190,
+    "strength": 18,
+    "agility": 15,
+    "intelligence": 22,
+    "armor": 8,
+    "attackDamage": 35,
+    "critChance": 0.15,
+    "gold": 120,
+    "wood": 80,
+    "manaCrystals": 40
+  },
+  "inventory": [
+    { "id": "storm_blade", "name": "Stormforged Blade", "type": "Weapon", "damage": 25, "rarity": "Epic" },
+    { "id": "guardian_mail", "name": "Titanium Plate", "type": "Armor", "defense": 15, "rarity": "Rare" },
+    { "id": "mana_potion", "name": "Greater Mana Potion", "type": "Consumable", "amount": 3, "rarity": "Common" }
+  ],
+  "skills": [
+    { "id": "slash", "name": "Storm Slash", "key": "1", "cost": 0, "cooldown": 0.4, "damage": 40, "range": 60 },
+    { "id": "fireball", "name": "Inferno Blast", "key": "2", "cost": 25, "cooldown": 1.2, "damage": 85, "range": 350 },
+    { "id": "frost_shield", "name": "Frost Barrier", "key": "3", "cost": 30, "cooldown": 6.0, "duration": 4.0, "shield": 100 },
+    { "id": "lightning_storm", "name": "Chain Lightning", "key": "4", "cost": 50, "cooldown": 5.0, "damage": 120, "range": 400 }
+  ],
+  "strategy": {
+    "buildings": [
+      { "id": "barracks", "name": "Barracks", "hotkey": "B", "goldCost": 50, "woodCost": 30, "hp": 500, "trainUnit": "swordsman", "trainTime": 3.0 },
+      { "id": "tower", "name": "Storm Guard Tower", "hotkey": "T", "goldCost": 40, "woodCost": 20, "hp": 400, "damage": 28, "range": 220, "attackSpeed": 1.1 },
+      { "id": "mana_forge", "name": "Crystal Forge", "hotkey": "F", "goldCost": 60, "woodCost": 40, "hp": 350, "manaPerSec": 2.5 }
+    ],
+    "units": [
+      { "id": "swordsman", "name": "Royal Knight", "cost": 30, "hp": 140, "damage": 22, "speed": 130, "armor": 5 },
+      { "id": "archer", "name": "Shadow Archer", "cost": 40, "hp": 90, "damage": 18, "range": 240, "speed": 140, "armor": 2 },
+      { "id": "sorceress", "name": "Storm Mage", "cost": 65, "hp": 80, "damage": 35, "range": 200, "speed": 110, "armor": 1 }
+    ],
+    "waveSettings": {
+      "wave": 1,
+      "maxWaves": 10,
+      "waveInterval": 30,
+      "enemiesPerWave": 6,
+      "enemyTypes": ["goblin_scout", "orc_warrior", "shadow_demon"]
+    }
+  },
+  "quests": [
+    { "id": "q1", "title": "Основание аванпоста", "description": "Постройте Казарму и защитную Башню", "completed": false, "rewardGold": 100, "rewardExp": 150 },
+    { "id": "q2", "title": "Отражение вторжения", "description": "Переживите 3 волны темных существ", "completed": false, "rewardGold": 250, "rewardExp": 300 }
+  ]
+}

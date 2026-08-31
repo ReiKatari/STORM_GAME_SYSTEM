@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>STORM GAME SYSTEM Live Preview</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #090d16;
+            color: #f1f5f9;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, #111827 0%, #030712 100%);
+        }
+
+        canvas {
+            display: block;
+            border-radius: 6px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 15px rgba(14, 165, 233, 0.15);
+            background: #0f172a;
+            cursor: crosshair;
+        }
+
+        /* Top HUD Bar */
+        #hud-top {
+            position: absolute;
+            top: 12px;
+            left: 14px;
+            right: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .hud-panel {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 8px;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            pointer-events: auto;
+        }
+
+        .hero-stats {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .bar-container {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 140px;
+        }
+
+        .stat-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: #334155;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ef4444, #f87171);
+            width: 100%;
+            transition: width 0.15s ease;
+        }
+
+        .mp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+            width: 100%;
+            transition: width 0.15s ease;
+        }
+
+        .exp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #eab308, #facc15);
+            width: 0%;
+            transition: width 0.2s ease;
+        }
+
+        .resource-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .res-gold { color: #facc15; }
+        .res-wood { color: #4ade80; }
+        .res-mana { color: #38bdf8; }
+
+        /* Bottom Controls and Actions Bar */
+        #hud-bottom {
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .action-slot {
+            width: 52px;
+            height: 52px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1.5px solid #334155;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        .action-slot:hover {
+            border-color: #38bdf8;
+            transform: translateY(-2px);
+            background: rgba(30, 41, 59, 0.95);
+        }
+
+        .action-slot.active {
+            border-color: #e11d48;
+            box-shadow: 0 0 10px rgba(225, 29, 72, 0.5);
+        }
+
+        .action-icon {
+            font-size: 20px;
+        }
+
+        .action-key {
+            position: absolute;
+            top: 2px;
+            left: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #94a3b8;
+        }
+
+        .action-cost {
+            position: absolute;
+            bottom: 2px;
+            right: 4px;
+            font-size: 9px;
+            font-weight: 600;
+            color: #38bdf8;
+        }
+
+        /* Notifications & Log */
+        #notification-box {
+            position: absolute;
+            top: 70px;
+            right: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            z-index: 15;
+            pointer-events: none;
+        }
+
+        .toast-msg {
+            background: rgba(15, 23, 42, 0.92);
+            border-left: 4px solid #38bdf8;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            animation: fadeIn 0.2s ease, fadeOut 0.4s ease 3s forwards;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+
+        .toast-msg.warn { border-left-color: #e11d48; }
+        .toast-msg.gold { border-left-color: #facc15; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes fadeOut { to { opacity: 0; transform: translateY(-10px); } }
+
+        /* Mode & Wave info banner */
+        #wave-banner {
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(225, 29, 72, 0.4);
+            border-radius: 20px;
+            padding: 4px 18px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #f43f5e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        /* Mode Switch Pill */
+        #mode-pill {
+            position: absolute;
+            top: 70px;
+            left: 16px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 11px;
+            color: #94a3b8;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <!-- Top HUD -->
+        <div id="hud-top">
+            <div class="hud-panel">
+                <div class="hero-stats">
+                    <span style="font-size:24px;">🛡️</span>
+                    <div>
+                        <div style="font-weight:700; font-size:13px;" id="lbl-hero-name">Storm Champion (Lv.1)</div>
+                        <div style="font-size:11px; color:#94a3b8;" id="lbl-hero-class">Battle Mage</div>
+                    </div>
+                </div>
+                <div class="bar-container">
+                    <div style="display:flex; justify-content:space-between; font-size:10px;">
+                        <span>Здоровье (HP)</span>
+                        <span id="txt-hp">250/250</span>
+                    </div>
+                    <div class="stat-bar"><div class="hp-fill" id="bar-hp"></div></div>
+                    <div style="display:flex; justify-content:space-between; font-size:10px;">
+                        <span>Мана (MP)</span>
+                        <span id="txt-mp">150/150</span>
+                    </div>
+                    <div class="stat-bar"><div class="mp-fill" id="bar-mp"></div></div>
+                </div>
+            </div>
+
+            <!-- Economy / Resources -->
+            <div class="hud-panel">
+                <div class="resource-badge res-gold">🪙 <span id="val-gold">120</span></div>
+                <div class="resource-badge res-wood">🌲 <span id="val-wood">80</span></div>
+                <div class="resource-badge res-mana">🔮 <span id="val-mana">40</span></div>
+                <div class="resource-badge" style="color:#a855f7;">⚔️ <span id="val-units">0/15</span></div>
+            </div>
+        </div>
+
+        <!-- Wave & Status Banner -->
+        <div id="wave-banner">
+            <span>⚔️ ВОЛНА <span id="lbl-wave">1</span>/10</span>
+            <span style="color:#94a3b8; font-weight:400;">| След. атака: <span id="lbl-wave-timer">25s</span></span>
+        </div>
+
+        <div id="mode-pill">
+            🎮 Режим: <b style="color:#38bdf8;" id="lbl-mode">Top-Down RPG & Strategy</b>
+        </div>
+
+        <!-- Notifications Container -->
+        <div id="notification-box"></div>
+
+        <!-- Main Game Canvas -->
+        <canvas id="gameCanvas" width="960" height="600"></canvas>
+
+        <!-- Bottom Action & Strategy Bar -->
+        <div id="hud-bottom">
+            <div class="action-slot" title="Базовая атака клинком (ЛКМ / Пробел)" onclick="triggerAction('slash')">
+                <span class="action-key">1</span>
+                <span class="action-icon">⚔️</span>
+                <span class="action-cost">0</span>
+            </div>
+            <div class="action-slot" title="Огненный шар (25 MP)" onclick="triggerAction('fireball')">
+                <span class="action-key">2</span>
+                <span class="action-icon">🔥</span>
+                <span class="action-cost">25m</span>
+            </div>
+            <div class="action-slot" title="Ледяной барьер (30 MP)" onclick="triggerAction('shield')">
+                <span class="action-key">3</span>
+                <span class="action-icon">❄️</span>
+                <span class="action-cost">30m</span>
+            </div>
+            <div class="action-slot" title="Штормовой шквал (50 MP)" onclick="triggerAction('storm')">
+                <span class="action-key">4</span>
+                <span class="action-icon">⚡</span>
+                <span class="action-cost">50m</span>
+            </div>
+            <div style="width:2px; height:40px; background:#334155; margin:0 4px;"></div>
+            <div class="action-slot" title="Построить Казарму (50G, 30W)" onclick="triggerBuild('barracks')">
+                <span class="action-key">B</span>
+                <span class="action-icon">🏰</span>
+                <span class="action-cost">50g</span>
+            </div>
+            <div class="action-slot" title="Построить Защитную башню (40G, 20W)" onclick="triggerBuild('tower')">
+                <span class="action-key">T</span>
+                <span class="action-icon">🗼</span>
+                <span class="action-cost">40g</span>
+            </div>
+            <div class="action-slot" title="Нанять отряд рыцарей (30G)" onclick="triggerTrain('swordsman')">
+                <span class="action-key">R</span>
+                <span class="action-icon">🛡️</span>
+                <span class="action-cost">30g</span>
+            </div>
+            <div class="action-slot" title="Нанять стрелков (40G)" onclick="triggerTrain('archer')">
+                <span class="action-key">Y</span>
+                <span class="action-icon">🏹</span>
+                <span class="action-cost">40g</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load Game Engine -->
+    <script src="game_engine.js"></script>
+</body>
+</html>
