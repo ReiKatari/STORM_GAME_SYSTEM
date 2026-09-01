@@ -5,19 +5,16 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>AppIcon.ico</ApplicationIcon>
-    <Version>0.0.1</Version>
-    <AssemblyVersion>0.0.1.0</AssemblyVersion>
-    <FileVersion>0.0.1.0</FileVersion>
-    <AssemblyTitle>STORM GAME SYSTEM Launcher 0.0.1</AssemblyTitle>
-    <Product>STORM GAME SYSTEM Launcher</Product>
+    <Version>0.0.2</Version>
+    <AssemblyVersion>0.0.2.0</AssemblyVersion>
+    <FileVersion>0.0.2.0</FileVersion>
+    <AssemblyTitle>STORM GAME SYSTEM Launcher 0.0.2</AssemblyTitle>
+    <Product>STORM GAME SYSTEM Launcher 0.0.2</Product>
+    <Title>STORM GAME SYSTEM Launcher 0.0.2</Title>
+    <Description>STORM GAME SYSTEM Launcher</Description>
     <Company>STORM TEAM</Company>
     <Authors>STORM TEAM</Authors>
-    <Description>STORM GAME SYSTEM Fast Launcher</Description>
     <Copyright>Copyright © 2026 STORM TEAM</Copyright>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
-
-  <ItemGroup>
-    <Content Include="AppIcon.ico" />
-  </ItemGroup>
 </Project>

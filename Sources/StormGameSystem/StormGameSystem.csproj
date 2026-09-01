@@ -6,15 +6,15 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
-    <Version>0.0.1</Version>
-    <AssemblyVersion>0.0.1.0</AssemblyVersion>
-    <FileVersion>0.0.1.0</FileVersion>
-    <AssemblyTitle>STORM GAME SYSTEM 0.0.1</AssemblyTitle>
-    <Title>STORM GAME SYSTEM 0.0.1</Title>
-    <Product>STORM GAME SYSTEM 0.0.1</Product>
+    <Version>0.0.2</Version>
+    <AssemblyVersion>0.0.2.0</AssemblyVersion>
+    <FileVersion>0.0.2.0</FileVersion>
+    <AssemblyTitle>STORM GAME SYSTEM 0.0.2</AssemblyTitle>
+    <Title>STORM GAME SYSTEM 0.0.2</Title>
+    <Product>STORM GAME SYSTEM 0.0.2</Product>
     <Company>STORM TEAM</Company>
     <Authors>STORM TEAM</Authors>
-    <Description>Autonomous Multi-Agent AI Game Creation &amp; Live Test Studio</Description>
+    <Description>Autonomous Multi-Agent AI Game Creation and Live Test Studio</Description>
     <Copyright>Copyright © 2026 STORM TEAM</Copyright>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>

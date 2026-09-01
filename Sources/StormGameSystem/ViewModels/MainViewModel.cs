@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.IO.Compression;
@@ -8,13 +9,29 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using StormGameSystem.Models;
 using StormGameSystem.Services;
+using StormGameSystem.Themes;
 
 namespace StormGameSystem.ViewModels
 {
+    public class ThemeItem
+    {
+        public ThemeType Type { get; set; }
+        public string Key { get; set; } = "";
+        public string DisplayName => LocalizationService.Instance[Key];
+    }
+
+    public class LanguageItem
+    {
+        public string Code { get; set; } = "ru";
+        public string DisplayName { get; set; } = "Русский";
+    }
+
     public partial class MainViewModel : ObservableObject
     {
         private readonly AiAgentService _aiService;
         public Action<string, object>? ApplyToEngineCallback { get; set; }
+
+        public LocalizationService Loc => LocalizationService.Instance;
 
         [ObservableProperty]
         private string promptText = "";
@@ -23,7 +40,7 @@ namespace StormGameSystem.ViewModels
         private bool isBusy = false;
 
         [ObservableProperty]
-        private string statusText = "Готов к работе • Multi-Agent Studio v0.0.1";
+        private string statusText = "";
 
         [ObservableProperty]
         private string currentMode = "topdown_rpg_strategy";
@@ -33,24 +50,83 @@ namespace StormGameSystem.ViewModels
 
         public ObservableCollection<AgentMessage> Messages { get; } = new();
 
+        public List<ThemeItem> ThemesList { get; } = new()
+        {
+            new ThemeItem { Type = ThemeType.StormDark, Key = "ThemeDark" },
+            new ThemeItem { Type = ThemeType.StormNight, Key = "ThemeNight" },
+            new ThemeItem { Type = ThemeType.StormDay, Key = "ThemeDay" },
+            new ThemeItem { Type = ThemeType.StormMidnight, Key = "ThemeMidnight" },
+            new ThemeItem { Type = ThemeType.StormMatrix, Key = "ThemeMatrix" },
+            new ThemeItem { Type = ThemeType.StormCyberpunk, Key = "ThemeCyberpunk" },
+            new ThemeItem { Type = ThemeType.StormFantasy, Key = "ThemeFantasy" },
+            new ThemeItem { Type = ThemeType.StormWarhammer, Key = "ThemeWarhammer" }
+        };
+
+        public List<LanguageItem> LanguagesList { get; } = new()
+        {
+            new LanguageItem { Code = "ru", DisplayName = "🇷🇺 Русский" },
+            new LanguageItem { Code = "en", DisplayName = "🇬🇧 English" },
+            new LanguageItem { Code = "de", DisplayName = "🇩🇪 Deutsch" },
+            new LanguageItem { Code = "fr", DisplayName = "🇫🇷 Français" },
+            new LanguageItem { Code = "zh", DisplayName = "🇨🇳 中文" },
+            new LanguageItem { Code = "ja", DisplayName = "🇯🇵 日本語" }
+        };
+
+        public ThemeType SelectedTheme
+        {
+            get => ThemeManager.Instance.CurrentTheme;
+            set
+            {
+                if (ThemeManager.Instance.CurrentTheme != value)
+                {
+                    ThemeManager.Instance.ApplyTheme(value);
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        public string SelectedLanguage
+        {
+            get => LocalizationService.Instance.CurrentLanguage;
+            set
+            {
+                if (LocalizationService.Instance.CurrentLanguage != value)
+                {
+                    LocalizationService.Instance.CurrentLanguage = value;
+                    OnPropertyChanged();
+                    OnPropertyChanged(nameof(Loc));
+                    OnPropertyChanged(nameof(ThemesList));
+                    StatusText = Loc["StatusReady"];
+                }
+            }
+        }
+
         public MainViewModel()
         {
             _aiService = new AiAgentService();
             _aiService.OnAgentMessageReceived += (msg) =>
             {
-                Application.Current.Dispatcher.Invoke(() =>
+                Application.Current?.Dispatcher.Invoke(() =>
                 {
                     Messages.Add(msg);
                 });
             };
+
+            LocalizationService.Instance.LanguageChanged += (s, e) =>
+            {
+                OnPropertyChanged(nameof(Loc));
+                OnPropertyChanged(nameof(ThemesList));
+            };
+
+            StatusText = Loc["StatusReady"];
 
             // Welcome intro messages
             Messages.Add(new AgentMessage
             {
                 Sender = "👑 Director Agent",
                 RoleBadge = "DIRECTOR",
-                Content = "Добро пожаловать в STORM GAME SYSTEM! Введите описание игры, персонажа, сюжета или механик, и мультиагентная система сгенерирует их на лету.",
-                AccentColor = "#0EA5E9"
+                Content = Loc["AppSubtitle"],
+                AccentColor = "#00D2FF"
             });
         }
 
@@ -62,11 +138,11 @@ namespace StormGameSystem.ViewModels
             string query = PromptText.Trim();
             PromptText = "";
             IsBusy = true;
-            StatusText = "Нейросети генерируют контент...";
+            StatusText = Loc["StatusGenerating"];
 
             Messages.Add(new AgentMessage
             {
-                Sender = "👤 Пользователь",
+                Sender = "👤 User",
                 RoleBadge = "USER",
                 Content = query,
                 IsUser = true,
@@ -86,14 +162,14 @@ namespace StormGameSystem.ViewModels
                 {
                     Sender = "⚠️ System Error",
                     RoleBadge = "ERROR",
-                    Content = $"Ошибка обработки запроса: {ex.Message}",
+                    Content = $"Error: {ex.Message}",
                     AccentColor = "#EF4444"
                 });
             }
             finally
             {
                 IsBusy = false;
-                StatusText = "Готов к работе • Multi-Agent Studio v0.0.1";
+                StatusText = Loc["StatusReady"];
             }
         }
 
@@ -126,7 +202,7 @@ namespace StormGameSystem.ViewModels
         public void ResetGame()
         {
             ApplyToEngineCallback?.Invoke("resetGame", new { });
-            StatusText = "Игровой мир перезапущен.";
+            StatusText = Loc["BtnResetWorld"];
         }
 
         [RelayCommand]
@@ -141,16 +217,22 @@ namespace StormGameSystem.ViewModels
                 {
                     if (File.Exists(exportZip)) File.Delete(exportZip);
                     ZipFile.CreateFromDirectory(engineDir, exportZip);
-                    MessageBox.Show($"Проект игры успешно экспортирован на Рабочий стол:\n{exportZip}", "Экспорт завершен", MessageBoxButton.OK, MessageBoxImage.Information);
+                    StatusText = Loc["StatusExportSuccess"];
+                    MessageBox.Show(
+                        $"{Loc["StatusExportSuccess"]}:\n{exportZip}",
+                        Loc["BtnExportGame"],
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information
+                    );
                 }
                 else
                 {
-                    MessageBox.Show("Директория движка не найдена для экспорта.", "Ошибка экспорта", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show("Engine directory not found for export.", "Export Error", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Не удалось экспортировать проект: {ex.Message}", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"Export error: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
     }

@@ -23,7 +23,7 @@ namespace StormUniversal.Installer
         private PictureBox picHeaderLogo = null!;
         private Panel headerPanel = null!;
 
-        private const string AppVersion = "0.0.1";
+        private const string AppVersion = "0.0.2";
         private const string AppDisplayName = "STORM GAME SYSTEM";
         private const string AppFolderName = "STORM GAME SYSTEM";
         private const string ExeName = "StormGameSystem.exe";
