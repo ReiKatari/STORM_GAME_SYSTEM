@@ -74,8 +74,8 @@
 - **Multi-Agent-Orchestrierung (Director Agent)**: zerlegt Text-Prompts automatisch und verteilt Aufgaben an Story-, Strategie-, Platformer-, Grafik-, Audio- und Logikmodule.
 - **Zwei 2D-Kernformate**: Top-Down RPG mit Taktik-Basisbau (Ressourcen, Kasernen, Tuerme, Truppenbefehle) und Action RPG Platformer (Spruenge, Dashes, Kombos, Fallen).
 - **Grafik- und Audio-Synthese**: generiert Tilesets, isometrische Karten, Sprite-Sheets, klassische sowie moderne SFX und dynamische Musik.
-- **Live-Vorschau, Hot-Reload und HTML5-Export**: WebView2-Engine mit WebGL-Beschleunigung fuer direkte Balance-Anpassungen im Spieltest und Export als eigenstaendiges HTML5-Paket.
-- **3D-Oberflaeche und Single-Instance-Modus**: 8 STORM SOFT Themes, 6 sofort umschaltbare Sprachen und System-Mutex-Schutz gegen Mehrfachstarts.
+- **Live-Vorschau, Hot-Reload und HTML5-Export**: WebView2-Engine mit WebGL-Beschleunigung für direkte Balance-Anpassungen im Spieltest und Export als eigenstaendiges HTML5-Paket.
+- **3D-Oberfläche und Single-Instance-Modus**: 8 STORM SOFT Themes, 6 sofort umschaltbare Sprachen und System-Mutex-Schutz gegen Mehrfachstarts.
 
 Laden Sie `Setup.exe` oder das portable `.zip`-Archiv aus den Releases herunter oder bauen Sie das Projekt unter Windows mit `build.ps1`.
 
